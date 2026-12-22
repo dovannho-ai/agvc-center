@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AGVC-PMCENTER</title>
- <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F26200">
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#dfe3ea;--pri:#1f6feb;--ok:#137a3b;--okb:#dcf5e5;--warn:#a15c00;--wb:#fdecc8;--bad:#b42318;--badb:#fde3e0;--info:#175cd3;--ib:#dde9fd}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b2;--bd:#323a47;--pri:#6ea4ff;--ok:#6fdc97;--okb:#173a27;--warn:#f2c066;--wb:#3d2f12;--bad:#ff9a90;--badb:#431c19;--info:#8db8ff;--ib:#1b2d4d}}
@@ -144,7 +148,7 @@ function phong(){
 function gv(){
  const e=S.profs.find(x=>x.id===S.edit);
  return (e?`<div class="card"><h2>Chỉnh sửa tên hiển thị</h2><div class="row"><label>Họ và tên<input id="en" value="${esc(e.name)}"></label><button class="p" data-a="savg">Lưu</button><button data-a="cang">Hủy</button></div><p class="mut">Email và mật khẩu do giáo viên tự quản lý. Giáo viên quên mật khẩu dùng chức năng Quên mật khẩu ở màn hình đăng nhập.</p></div>`:"")+
- `<div class="card tw"><h2>Tài khoản giáo viên</h2><table><tr><th>Tên</th><th>Email</th><th>Vai trò</th></tr>${S.profs.map(t=>`<tr><td><button class="s" data-a="editg" data-i="${esc(t.id)}">${esc(t.name)} ✎</button></td><td>${esc(t.email)}</td><td>${t.role==="admin"?"Quản trị":"Giáo viên"}</td></tr>`).join("")}</table></div>`;
+ `<div class="card tw"><h2>Tài khoản giáo viên</h2><table><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th></th></tr>${S.profs.map(t=>`<tr><td><button class="s" data-a="editg" data-i="${esc(t.id)}">${esc(t.name)} ✎</button></td><td>${esc(t.email)}</td><td>${t.role==="admin"?"Quản trị":"Giáo viên"}</td><td>${t.role==="admin"||t.id===S.me.id?"":`<button class="s del" data-a="delg" data-i="${esc(t.id)}">${S.cf==="delg"+t.id?"Bấm lại để xóa":"Xóa"}</button>`}</td></tr>`).join("")}</table><p class="mut">Xóa tài khoản giáo viên sẽ xóa luôn các buổi đã đăng ký của giáo viên đó. Không xóa được tài khoản Quản trị.</p></div>`;
 }
 
 /* ---- xuất Excel ---- */
@@ -221,6 +225,7 @@ document.addEventListener("click",async e=>{
  else if(a==="delr"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.from("rooms").delete().eq("id",i)),"Đã xóa phòng.")}
  else if(a==="editg"){S.edit=i;render(true)}
  else if(a==="cang"){S.edit="";render(true)}
+ else if(a==="delg"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.rpc("admin_delete_user",{uid:i})),"Đã xóa tài khoản giáo viên và các buổi đăng ký của họ.")}
  else if(a==="savg"){const n=v("#en").trim();if(!n)return note("Tên không được để trống.");const id=S.edit;S.edit="";run(async()=>ok(sb.from("profiles").update({name:n}).eq("id",id)),"Đã cập nhật tên.")}
  else if(a==="xrange"){
   const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
