@@ -46,7 +46,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:
 <script>
 const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
 const BUOI=["Sáng","Chiều","Tối"],TIME={"Sáng":"7h-11h","Chiều":"13h-17h","Tối":"18h-21h"},DOMAIN="@agvc.edu.vn";
-const S={me:null,rooms:[],bks:[],profs:[],tab:"lich",msg:"",mode:"login",rec:false,fr:"",mine:false,fs:"",xf:"",xt:"",adj:"",ad:null,edit:"",cf:"",dirty:false};
+const S={me:null,rooms:[],bks:[],profs:[],tab:"lich",msg:"",mode:"login",rec:false,fr:"",mine:false,fs:"",xf:"",xt:"",qf:"",qt:"",adj:"",ad:null,edit:"",cf:"",dirty:false};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s),v=s=>($(s)||{}).value||"";
 const isAdmin=()=>S.me&&S.me.role==="admin";
@@ -119,6 +119,7 @@ function adjCard(){const b=S.bks.find(x=>x.id===S.adj);if(!b||!S.ad)return "";
 function lich(){
  let L=[...S.bks].sort((a,b)=>(a.date+a.buoi).localeCompare(b.date+b.buoi));
  if(S.fr)L=L.filter(b=>b.room===S.fr);if(S.mine)L=L.filter(b=>b.tid===S.me.id);
+ if(S.qf)L=L.filter(b=>b.date>=S.qf);if(S.qt)L=L.filter(b=>b.date<=S.qt);
  const C={};L.forEach(b=>{const k=dstat(b);C[k]=(C[k]||0)+1});const tot=L.length;if(S.fs)L=L.filter(b=>dstat(b)===S.fs);
  const SC=[["","Tất cả",tot],["Đã đăng ký","Đã đăng ký",C["Đã đăng ký"]||0],["Đã ký","Đã ký",C["Đã ký"]||0],["Báo vắng","Báo vắng",C["Báo vắng"]||0],["Chưa ký","⚠ Chưa ký",C["Chưa ký"]||0]];
  const stats=`<div class="stats">${SC.map(([k,n,c])=>`<button class="stat ${k==="Chưa ký"?"r":""} ${S.fs===k?"on":""}" data-a="fs" data-v="${k}"><b>${c}</b><span>${n}</span></button>`).join("")}</div>`;
@@ -128,7 +129,7 @@ function lich(){
   return `<tr><td>${fd(b.date)}</td><td>${esc(b.buoi)} · ${esc(b.time)}</td><td>${esc(b.room)}</td><td>${esc(b.teacher)}</td><td>${badge(dstat(b))}${signed&&b.signedAt?`<div class="mut">${ft(b.signedAt)}</div>`:""}</td><td>${act}</td></tr>`}).join("");
  return stats+adjCard()+`<div class="card"><div class="row"><label>Phòng<select data-f="fr"><option value="">Tất cả</option>${S.rooms.map(r=>`<option ${S.fr===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select></label>
  <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="min-width:0" data-f="mine" ${S.mine?"checked":""}>Chỉ buổi của tôi</label>
- <label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf)}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt)}"></label><button class="p" data-a="xrange">Xuất Excel</button></div><p class="mut">Bỏ trống Từ ngày và Đến ngày để xuất toàn bộ lịch. Ngày tính theo ngày giảng dạy.</p></div>
+ <label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf)}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt)}"></label><button class="p" data-a="search">Tìm kiếm</button>${S.qf||S.qt?`<button data-a="sclear">Bỏ lọc ngày</button>`:""}<button class="p" data-a="xrange">Xuất Excel</button></div><p class="mut">Tìm kiếm lọc bảng theo khoảng Từ ngày – Đến ngày (tính theo ngày giảng dạy), bỏ trống một ô thì không giới hạn phía đó. Xuất Excel dùng cùng khoảng ngày; bỏ trống cả hai ô để xuất toàn bộ.${S.qf||S.qt?` <b>Đang lọc: ${S.qf?fdv(S.qf):"đầu"} – ${S.qt?fdv(S.qt):"cuối"}.</b>`:""}</p></div>
  <div class="card tw"><table><tr><th>Ngày dạy</th><th>Buổi / thời gian</th><th>Phòng</th><th>Giảng viên</th><th>Trạng thái</th><th></th></tr>${rows||'<tr><td colspan="6" class="mut">Chưa có lịch đăng ký.</td></tr>'}</table></div>`;
 }
 function dk(){
@@ -227,6 +228,8 @@ document.addEventListener("click",async e=>{
  else if(a==="cang"){S.edit="";render(true)}
  else if(a==="delg"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.rpc("admin_delete_user",{uid:i})),"Đã xóa tài khoản giáo viên và các buổi đăng ký của họ.")}
  else if(a==="savg"){const n=v("#en").trim();if(!n)return note("Tên không được để trống.");const id=S.edit;S.edit="";run(async()=>ok(sb.from("profiles").update({name:n}).eq("id",id)),"Đã cập nhật tên.")}
+ else if(a==="search"){const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");S.qf=f;S.qt=t2;render(true)}
+ else if(a==="sclear"){S.qf="";S.qt="";S.xf="";S.xt="";render(true)}
  else if(a==="xrange"){
   const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
   const L=S.bks.filter(b=>(!f||b.date>=f)&&(!t2||b.date<=t2)).sort((x,y)=>(x.date+x.buoi).localeCompare(y.date+y.buoi));
