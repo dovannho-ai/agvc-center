@@ -48,10 +48,11 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:
 <script>
 const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
 const BUOI=["Sáng","Chiều","Tối"],TIME={"Sáng":"7h-11h","Chiều":"13h-17h","Tối":"18h-21h"},DOMAIN="@agvc.edu.vn";
-const S={me:null,rooms:[],bks:[],profs:[],tab:"lich",msg:"",mode:"login",rec:false,fr:"",mine:false,fs:"",xf:"",xt:"",qf:"",qt:"",adj:"",ad:null,edit:"",cf:"",dirty:false};
+const S={me:null,rooms:[],bks:[],profs:[],tab:"lich",msg:"",mode:"login",rec:false,fr:"",mine:false,fs:"",xf:"",xt:"",qf:"",qt:"",sx:false,sf:"",st:"",sp:"tuan",sm:"dk",adj:"",ad:null,edit:"",cf:"",dirty:false};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=s=>document.querySelector(s),v=s=>($(s)||{}).value||"";
 const isAdmin=()=>S.me&&S.me.role==="admin";
+const isRoot=()=>S.me&&S.me.email==="dovannho@agvc.edu.vn";
 const pad=n=>String(n).padStart(2,"0");
 const tdy=()=>{const n=new Date();return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate())};
 const fd=d=>new Date(d+"T00:00").toLocaleDateString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
@@ -131,8 +132,44 @@ function lich(){
   return `<tr><td>${fd(b.date)}</td><td>${esc(b.buoi)} · ${esc(b.time)}</td><td>${esc(b.room)}</td><td>${esc(b.teacher)}</td><td>${badge(dstat(b))}${signed&&b.signedAt?`<div class="mut">${ft(b.signedAt)}</div>`:""}</td><td>${act}</td></tr>`}).join("");
  return stats+adjCard()+`<div class="card"><div class="row"><label>Phòng<select data-f="fr"><option value="">Tất cả</option>${S.rooms.map(r=>`<option ${S.fr===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select></label>
  <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="min-width:0" data-f="mine" ${S.mine?"checked":""}>Chỉ buổi của tôi</label>
- <label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf)}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt)}"></label><button class="p" data-a="search">Tìm kiếm</button>${S.qf||S.qt?`<button data-a="sclear">Bỏ lọc ngày</button>`:""}<button class="p" data-a="xrange">Xuất Excel</button></div><p class="mut">Tìm kiếm lọc bảng theo khoảng Từ ngày – Đến ngày (tính theo ngày giảng dạy), bỏ trống một ô thì không giới hạn phía đó. Xuất Excel dùng cùng khoảng ngày; bỏ trống cả hai ô để xuất toàn bộ.${S.qf||S.qt?` <b>Đang lọc: ${S.qf?fdv(S.qf):"đầu"} – ${S.qt?fdv(S.qt):"cuối"}.</b>`:""}</p></div>
- <div class="card tw"><table><tr><th>Ngày dạy</th><th>Buổi / thời gian</th><th>Phòng</th><th>Giảng viên</th><th>Trạng thái</th><th></th></tr>${rows||'<tr><td colspan="6" class="mut">Chưa có lịch đăng ký.</td></tr>'}</table></div>`;
+ <label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf)}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt)}"></label><button class="p" data-a="search">Tìm kiếm</button>${S.qf||S.qt?`<button data-a="sclear">Bỏ lọc ngày</button>`:""}${isRoot()?`<button data-a="stat">Thống kê</button><button class="p" data-a="xrange">Xuất Excel</button>`:""}</div><p class="mut">Tìm kiếm lọc bảng theo khoảng Từ ngày – Đến ngày (tính theo ngày giảng dạy), bỏ trống một ô thì không giới hạn phía đó.${isRoot()?" Thống kê và Xuất Excel dùng cùng khoảng ngày; bỏ trống cả hai ô để lấy toàn bộ lịch.":""}${S.qf||S.qt?` <b>Đang lọc: ${S.qf?fdv(S.qf):"đầu"} – ${S.qt?fdv(S.qt):"cuối"}.</b>`:""}</p></div>
+ ${statPanel()}<div class="card tw"><table><tr><th>Ngày dạy</th><th>Buổi / thời gian</th><th>Phòng</th><th>Giảng viên</th><th>Trạng thái</th><th></th></tr>${rows||'<tr><td colspan="6" class="mut">Chưa có lịch đăng ký.</td></tr>'}</table></div>`;
+}
+function perKey(ds,m){
+ const d=new Date(ds+"T00:00");
+ if(m==="thang")return {k:ds.slice(0,7),l:"Tháng "+ds.slice(5,7)+"/"+ds.slice(0,4)};
+ if(m==="quy"){const q=Math.floor(d.getMonth()/3)+1;return {k:ds.slice(0,4)+"Q"+q,l:"Quý "+q+"/"+ds.slice(0,4)}}
+ const s=new Date(d.getTime()-((d.getDay()+6)%7)*864e5),e=new Date(s.getTime()+6*864e5),f=x=>pad(x.getDate())+"/"+pad(x.getMonth()+1);
+ return {k:s.getFullYear()+"-"+pad(s.getMonth()+1)+"-"+pad(s.getDate()),l:"Tuần "+f(s)+"–"+f(e)+"/"+e.getFullYear()};
+}
+function statData(){
+ const f=S.sf,t=S.st,L=S.bks.filter(b=>(!f||b.date>=f)&&(!t||b.date<=t)&&(S.sm==="ky"?b.status==="Đã ký":b.status!=="Báo vắng"));
+ const lab={},R={};S.rooms.forEach(r=>R[r.name]={});
+ L.forEach(b=>{const p=perKey(b.date,S.sp);lab[p.k]=p.l;(R[b.room]=R[b.room]||{});R[b.room][p.k]=(R[b.room][p.k]||0)+1});
+ const keys=Object.keys(lab).sort(),rooms=Object.keys(R).sort().map(n=>({name:n,c:R[n],total:keys.reduce((s,k)=>s+(R[n][k]||0),0)}));
+ const colT=keys.map(k=>rooms.reduce((s,r)=>s+(r.c[k]||0),0));
+ return {keys,lab,rooms,colT,grand:L.length};
+}
+function statTable(D){
+ const head=["Phòng",...D.keys.map(k=>D.lab[k]),"Tổng","Tỷ lệ"];
+ const body=D.rooms.map(r=>[r.name,...D.keys.map(k=>r.c[k]||0),r.total,D.grand?(r.total*100/D.grand).toFixed(1)+"%":"0%"]);
+ return [head,...body,["Tổng",...D.colT,D.grand,D.grand?"100%":"0%"]];
+}
+function statPanel(){
+ if(!isRoot()||!S.sx)return "";
+ const D=statData(),T=statTable(D);
+ return `<div class="card tw"><h2>Thống kê tần suất sử dụng phòng máy</h2><div class="row">
+ <label>Thống kê theo<select data-f="sp"><option value="tuan" ${S.sp==="tuan"?"selected":""}>Tuần</option><option value="thang" ${S.sp==="thang"?"selected":""}>Tháng</option><option value="quy" ${S.sp==="quy"?"selected":""}>Quý</option></select></label>
+ <label>Tính số buổi<select data-f="sm"><option value="dk" ${S.sm==="dk"?"selected":""}>Tất cả buổi đăng ký (trừ Báo vắng)</option><option value="ky" ${S.sm==="ky"?"selected":""}>Chỉ buổi Đã ký</option></select></label>
+ <button data-a="xstat">Xuất Excel thống kê</button><button data-a="sx0">Đóng</button></div>
+ <p class="mut">Khoảng ngày: ${S.sf?fdv(S.sf):"đầu"} – ${S.st?fdv(S.st):"cuối"}. Mỗi buổi (Sáng, Chiều hoặc Tối) của một phòng được tính là 1 lượt sử dụng. Bảng tính cho tất cả phòng, không phụ thuộc bộ lọc Phòng.</p>
+ ${D.grand?`<table><tr>${T[0].map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${T.slice(1).map((r,i)=>`<tr${i===T.length-2?' style="font-weight:700"':""}>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`:'<p class="mut">Không có buổi nào trong khoảng ngày đã chọn.</p>'}</div>`;
+}
+function xa(aoa,fn,sheet){
+ if(!window.XLSX){note("Không tải được thư viện Excel.");return false}
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=aoa[0].map((_,i)=>({wch:i?16:12}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/octet-stream"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return true;
 }
 function dk(){
  return `<div class="card"><h2>Đăng ký phòng theo ngày dạy</h2><div class="row">
@@ -170,6 +207,7 @@ document.addEventListener("change",e=>{
  if(t.dataset.f==="fr"){S.fr=t.value;render(true)}
  if(t.dataset.f==="mine"){S.mine=t.checked;render(true)}
  if(t.dataset.f==="xf"||t.dataset.f==="xt")S[t.dataset.f]=t.value;
+ if(t.dataset.f==="sp"||t.dataset.f==="sm"){S[t.dataset.f]=t.value;render(true)}
  if(t.dataset.a==="buoi"){$("#bt").value=TIME[t.value]}
  if(t.id==="ab"&&S.ad){S.ad.buoi=t.value;S.ad.time=TIME[t.value];$("#at").value=TIME[t.value]}
 });
@@ -232,7 +270,12 @@ document.addEventListener("click",async e=>{
  else if(a==="savg"){const n=v("#en").trim();if(!n)return note("Tên không được để trống.");const id=S.edit;S.edit="";run(async()=>ok(sb.from("profiles").update({name:n}).eq("id",id)),"Đã cập nhật tên.")}
  else if(a==="search"){const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");S.qf=f;S.qt=t2;render(true)}
  else if(a==="sclear"){S.qf="";S.qt="";S.xf="";S.xt="";render(true)}
- else if(a==="xrange"){
+ else if(a==="stat"){if(!isRoot())return;const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");S.sf=f;S.st=t2;S.sx=true;render(true)}
+ else if(a==="sx0"){S.sx=false;render(true)}
+ else if(a==="xstat"){if(!isRoot())return;const T=statTable(statData());if(T.length<3&&!statData().grand)return note("Không có dữ liệu để xuất.");
+  const nm={tuan:"Tuan",thang:"Thang",quy:"Quy"}[S.sp],fn="ThongKe_PhongMay_theo"+nm+".xlsx";
+  if(xa(T,fn,"Thong ke "+nm))note("Đã xuất thống kê ra "+fn+".")}
+ else if(a==="xrange"){if(!isRoot())return;
   const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
   const L=S.bks.filter(b=>(!f||b.date>=f)&&(!t2||b.date<=t2)).sort((x,y)=>(x.date+x.buoi).localeCompare(y.date+y.buoi));
   if(!L.length)return note("Không có buổi nào trong khoảng ngày đã chọn.");
@@ -245,4 +288,5 @@ sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;render(tr
 (async()=>{try{await load()}catch(e){S.msg=errMsg(e)}render(true)})();
 setInterval(()=>{if(S.me&&!S.rec)load().then(()=>render()).catch(()=>{})},30000);
 setInterval(()=>render(),60000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
