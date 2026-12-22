@@ -37,12 +37,14 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:
 .stat b{font-size:20px}.stat span{font-size:12px;color:var(--mut)}.stat.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}.stat.r b{color:#d92d20}
 .nt{border-radius:10px;padding:10px 14px;margin-bottom:12px}.nt ul{margin:6px 0;padding-left:20px}
 .nt.red{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}.nt.amb{background:var(--wb);color:var(--warn);border:1px solid var(--warn)}
+.ft{max-width:1000px;margin:0 auto;padding:16px 16px 28px;text-align:center;font-size:13px;color:var(--mut);border-top:1px solid var(--bd)}.ft a{color:var(--pri);text-decoration:none}.ft b{color:var(--tx)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="config.js"></script>
 </head>
 <body><div class="wrap" id="app"><p class="mut">Đang tải…</p></div>
+<footer class="ft"><div><b>Phát triển bởi:</b> Đổ Văn Nhớ · Email: <a href="mailto:dovannho@agvc.edu.vn">dovannho@agvc.edu.vn</a></div><div>Khoa Công Nghệ Thông Tin, Trường Cao Đẳng Nghề An Giang</div></footer>
 <script>
 const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
 const BUOI=["Sáng","Chiều","Tối"],TIME={"Sáng":"7h-11h","Chiều":"13h-17h","Tối":"18h-21h"},DOMAIN="@agvc.edu.vn";
