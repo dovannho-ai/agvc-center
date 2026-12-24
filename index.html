@@ -4,15 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AGVC-PMCENTER</title>
-<link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F26200">
+<meta name="claude:search" content="Website quản lý đăng ký phòng máy tin học cho giảng viên. Giảng viên đăng nhập bằng tên và mật khẩu, đăng ký phòng theo ngày và buổi dạy, rồi xác nhận trạng thái Đã ký (kể cả ký bổ sung khi trễ hạn) hoặc Báo vắng. Quản trị viên quản lý danh sách phòng và tài khoản giáo viên. Giống bảng tính lịch đăng ký phòng. Quản trị viên có thể sao lưu và phục hồi dữ liệu.">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#dfe3ea;--pri:#1f6feb;--ok:#137a3b;--okb:#dcf5e5;--warn:#a15c00;--wb:#fdecc8;--bad:#b42318;--badb:#fde3e0;--info:#175cd3;--ib:#dde9fd}
-@media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b2;--bd:#323a47;--pri:#6ea4ff;--ok:#6fdc97;--okb:#173a27;--warn:#f2c066;--wb:#3d2f12;--bad:#ff9a90;--badb:#431c19;--info:#8db8ff;--ib:#1b2d4d}}
-*{box-sizing:border-box}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#dfe3ea;--pri:#1f6feb;--ok:#137a3b;--okb:#dcf5e5;--warn:#a15c00;--wb:#fdecc8;--bad:#b42318;--badb:#fde3e0;--info:#175cd3;--ib:#dde9fd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b2;--bd:#323a47;--pri:#6ea4ff;--ok:#6fdc97;--okb:#173a27;--warn:#f2c066;--wb:#3d2f12;--bad:#ff9a90;--badb:#431c19;--info:#8db8ff;--ib:#1b2d4d}}
+:root[data-theme="dark"]{--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#9aa3b2;--bd:#323a47;--pri:#6ea4ff;--ok:#6fdc97;--okb:#173a27;--warn:#f2c066;--wb:#3d2f12;--bad:#ff9a90;--badb:#431c19;--info:#8db8ff;--ib:#1b2d4d}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:16px}
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -22,90 +19,82 @@ h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 10px}
 label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}
 input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;min-width:130px}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:7px 12px}
-button:disabled{opacity:.45;cursor:not-allowed}
 button.p{background:var(--pri);border-color:var(--pri);color:#fff}
-button.s{padding:4px 9px;font-size:13px}button.l{border:0;background:none;color:var(--pri);padding:2px}
+button.s{padding:4px 9px;font-size:13px}
 button.ok{color:var(--ok)}button.no{color:var(--warn)}button.del{color:var(--bad)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{font-size:12px;color:var(--mut)}
 .b{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
-.b.dk{background:var(--ib);color:var(--info)}.b.ky{background:var(--okb);color:var(--ok)}.b.vang{background:var(--badb);color:var(--bad)}.b.chua{background:#d92d20;color:#fff}
+.b.dk{background:var(--ib);color:var(--info)}.b.chua{background:#d92d20;color:#fff}.b.ky{background:var(--okb);color:var(--ok)}.b.vang{background:var(--badb);color:var(--bad)}
 .msg{padding:8px 12px;border-radius:8px;margin-bottom:10px;background:var(--wb);color:var(--warn)}
-.mut{color:var(--mut);font-size:13px}.login{max-width:390px;margin:8vh auto}.login label{margin-bottom:10px}.login input{width:100%}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.stat{display:flex;flex-direction:column;align-items:center;min-width:100px;padding:8px 14px}
-.stat b{font-size:20px}.stat span{font-size:12px;color:var(--mut)}.stat.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}.stat.r b{color:#d92d20}
-.nt{border-radius:10px;padding:10px 14px;margin-bottom:12px}.nt ul{margin:6px 0;padding-left:20px}
-.nt.red{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}.nt.amb{background:var(--wb);color:var(--warn);border:1px solid var(--warn)}
-.ft{max-width:1000px;margin:0 auto;padding:16px 16px 28px;text-align:center;font-size:13px;color:var(--mut);border-top:1px solid var(--bd)}.ft a{color:var(--pri);text-decoration:none}.ft b{color:var(--tx)}
+.mut{color:var(--mut);font-size:13px}.login{max-width:380px;margin:8vh auto}
+.nt{border-radius:10px;padding:10px 14px;margin-bottom:12px}.nt ul{margin:6px 0;padding-left:20px}.nt.red{background:var(--badb);color:var(--bad);border:1px solid var(--bad)}.nt.amb{background:var(--wb);color:var(--warn);border:1px solid var(--warn)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.stat{display:flex;flex-direction:column;align-items:center;min-width:100px;padding:8px 14px}.stat b{font-size:20px}.stat span{font-size:12px;color:var(--mut)}.stat.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri)}.stat.r b{color:#d92d20}
+.login label{margin-bottom:10px}.login input{width:100%}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="config.js"></script>
 </head>
-<body><div class="wrap" id="app"><p class="mut">Đang tải…</p></div>
-<footer class="ft"><div><b>Phát triển bởi:</b> Đổ Văn Nhớ · Email: <a href="mailto:dovannho@agvc.edu.vn">dovannho@agvc.edu.vn</a></div><div>Khoa Công Nghệ Thông Tin, Trường Cao Đẳng Nghề An Giang</div></footer>
+<body><div class="wrap" id="app"><p class="mut">Đang tải dữ liệu…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-const sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-const BUOI=["Sáng","Chiều","Tối"],TIME={"Sáng":"7h-11h","Chiều":"13h-17h","Tối":"18h-21h"},DOMAIN="@agvc.edu.vn";
-const S={me:null,rooms:[],bks:[],profs:[],tab:"lich",msg:"",mode:"login",rec:false,fr:"",mine:false,fs:"",xf:"",xt:"",qf:"",qt:"",sx:false,sf:"",st:"",sp:"tuan",sm:"dk",adj:"",ad:null,edit:"",cf:"",dirty:false};
+const SEED={
+rooms:["B3001","B2004","B2005"],
+teachers:["T. Tuấn","C. Ngân","C. Trâm"],
+bk:[["B3001","2026-10-21","Tối","18h00-20h15","T. Tuấn"],["B3001","2026-10-29","Tối","18h00-20h15","C. Ngân"],["B2004","2026-11-12","Tối","18h00-20h15","C. Ngân"],["B2004","2026-11-22","Chiều","14h-16h15","C. Ngân"],["B2005","2026-11-23","Tối","18h-20h15","C. Trâm"],
+["B2005","2026-12-08","Tối","17h-20h","C. Trâm"],["B2005","2026-12-09","Tối","17h-20h","C. Trâm"],["B2005","2026-12-14","Tối","17h-20h","C. Trâm"],["B2005","2026-12-17","Tối","17h-20h","C. Trâm"],
+["B2004","2026-12-13","Tối","18h-20h15","C. Ngân"],["B2004","2026-12-14","Tối","18h-20h15","C. Ngân"],["B2004","2026-12-16","Tối","18h-20h15","C. Ngân"],["B2004","2026-12-21","Tối","18h-20h15","C. Ngân"],["B2004","2026-12-28","Tối","18h-20h15","C. Ngân"],["B2004","2026-12-30","Tối","18h-20h15","C. Ngân"]]};
+const BUOI=["Sáng","Chiều","Tối"],TIME={"Sáng":"7h-11h","Chiều":"13h-17h","Tối":"18h-21h"};
+let db=null,S={cfg:[],bkmeta:[],rooms:[],teachers:[],bks:[],me:null,tab:"lich",msg:"",fr:"",mine:false,dirty:false,ready:0};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const $=s=>document.querySelector(s),v=s=>($(s)||{}).value||"";
-const isAdmin=()=>S.me&&S.me.role==="admin";
-const isRoot=()=>S.me&&S.me.email==="dovannho@agvc.edu.vn";
-const pad=n=>String(n).padStart(2,"0");
-const tdy=()=>{const n=new Date();return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate())};
+const $=s=>document.querySelector(s);
+async function hash(n,p){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(n.trim().toLowerCase()+":"+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const fd=d=>new Date(d+"T00:00").toLocaleDateString("vi-VN",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
-const fdv=d=>d.split("-").reverse().join("/");
-const ft=i=>new Date(i).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
-const errMsg=e=>e&&e.code==="23505"?"Phòng đã có giáo viên đăng ký buổi này.":(e&&e.message)||String(e);
-const ok=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
-const map=x=>({id:x.id,room:x.room,date:x.ngay,buoi:x.buoi,time:x.gio,teacher:x.teacher_name||"",tid:x.teacher_id,status:x.status,signedAt:x.signed_at,dkAt:x.created_at});
+const bid=(r,d,b)=>[r,d,b].map(s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").replace(/[^A-Za-z0-9]+/g,"-").toLowerCase()).join("_");
+const isAdmin=()=>S.me&&S.me.role==="admin";
+const isRoot=()=>S.me&&S.me.name==="dovannho@agvc.edu.vn";
+function save(){try{sessionStorage.setItem("me",S.me?S.me.id:"")}catch(e){}}
+function note(m){S.msg=m;render(true)}
 
-/* ---- thời gian ký số (chỉ để hiển thị; máy chủ kiểm tra lại) ---- */
-function win(b){let s=0;const m=/^(\d{1,2})h(\d{2})?/.exec(b.time||"");if(m)s=+m[1]*60+(+m[2]||0);const t=new Date(b.date+"T00:00").getTime();return [t+s*6e4,t+1440*6e4]}
-const canSign=b=>{const [s,e]=win(b),n=Date.now();return n>=s&&n<e};
-const dstat=b=>b.status==="Đã đăng ký"&&Date.now()>=win(b)[1]?"Chưa ký":b.status;
-const badge=s=>`<span class="b ${s==="Đã ký"?"ky":s==="Chưa ký"?"chua":s==="Báo vắng"?"vang":"dk"}">${s==="Chưa ký"?"⚠ ":""}${esc(s)}</span>`;
-
-/* ---- tải dữ liệu ---- */
-async function load(){
- const {data:{session}}=await sb.auth.getSession();
- if(!session){S.me=null;return}
- const me=await ok(sb.from("profiles").select("*").eq("id",session.user.id).single());
- const [r,b]=await Promise.all([ok(sb.from("rooms").select("*").order("name")),ok(sb.from("bookings").select("*").order("ngay"))]);
- S.me=me;S.rooms=r||[];S.bks=(b||[]).map(map);
- S.profs=me.role==="admin"?await ok(sb.from("profiles").select("*").order("name")):[];
+async function init(){
+ const c=await claude.use("db");
+ if(!c){$("#app").innerHTML='<div class="card login"><h2>Không kết nối được dữ liệu</h2><p class="mut">Hãy mở trang này bằng tài khoản claude.ai để dùng dữ liệu chung.</p></div>';return}
+ db=c;
+ const err=e=>note("Lỗi dữ liệu: "+(e&&e.message||e));
+ const sub=(name,key)=>db.collection(name).onSnapshot(q=>{S[key]=q.docs.map(d=>({id:d.id,...d.data()}));S.ready|=key.length;
+  if(S.me&&!S.teachers.find(t=>t.id===S.me.id)&&key==="teachers")S.me=null;
+  if(S.me)S.me=S.teachers.find(t=>t.id===S.me.id)||S.me;render()},err);
+ sub("cfg","cfg");sub("bkmeta","bkmeta");sub("rooms","rooms");sub("teachers","teachers");sub("bookings","bks");
+ try{const x=localStorage.getItem("rm");if(x)S.rm=JSON.parse(x)}catch(e){}
+ try{const id=sessionStorage.getItem("me");if(id)S.me={id}}catch(e){}
+ setTimeout(()=>{if(!S.ready)render()},3000);
 }
-async function run(fn,m){try{await fn();await load();S.msg=m||""}catch(e){S.msg=errMsg(e)}render(true)}
-const note=m=>{S.msg=m;render(true)};
-
-/* ---- giao diện ---- */
 function render(force){
  const a=document.activeElement;
  if(!force&&a&&/INPUT|SELECT/.test(a.tagName)&&$("#app").contains(a)){S.dirty=true;return}
- S.dirty=false;$("#app").innerHTML=S.rec?recView():S.me?main():loginView();
+ S.dirty=false;
+ if(S.me&&!S.me.name){const t=S.teachers.find(t=>t.id===S.me.id);if(t)S.me=t;else if(S.teachers.length)S.me=null}
+ $("#app").innerHTML=(S.me&&S.me.name?main():loginView())+'<footer class="mut" style="text-align:center;margin:24px 0 8px">Phát triển bởi: Đổ Văn Nhớ · Email: <a href="mailto:dovannho@agvc.edu.vn" style="color:inherit">dovannho@agvc.edu.vn</a><br>Khoa Công Nghệ Thông Tin, Trường Cao Đẳng Nghề An Giang</footer>';
 }
 document.addEventListener("focusout",()=>setTimeout(()=>{if(S.dirty)render()},150));
-const msgBox=()=>S.msg?`<div class="msg">${esc(S.msg)}</div>`:"";
+
 function loginView(){
- const m=S.mode,rm=localStorage.getItem("rm_email")||"";
- let f="";
- if(m==="signup")f=`<h2>Đăng ký tài khoản giáo viên</h2><label>Họ và tên<input id="sn" autocomplete="name"></label><label>Email (${DOMAIN})<input id="le" type="email" autocomplete="username"></label><label>Mật khẩu (từ 6 ký tự)<input id="lp" type="password" autocomplete="new-password"></label><button class="p" data-a="signup">Đăng ký</button> <button class="l" data-a="mode" data-m="login">Đã có tài khoản? Đăng nhập</button>`;
- else if(m==="forgot")f=`<h2>Quên mật khẩu</h2><label>Email<input id="le" type="email" autocomplete="username"></label><button class="p" data-a="forgot">Gửi email đặt lại mật khẩu</button> <button class="l" data-a="mode" data-m="login">Quay lại</button>`;
- else f=`<label>Email<input id="le" type="email" autocomplete="username" value="${esc(rm)}"></label><label>Mật khẩu<input id="lp" type="password" autocomplete="current-password"></label>
- <label style="flex-direction:row;align-items:center;gap:6px;color:var(--tx);font-size:14px"><input id="lr" type="checkbox" style="min-width:0;width:auto" ${rm?"checked":""}>Ghi nhớ tài khoản</label>
- <button class="p" data-a="login">Đăng nhập</button><p><button class="l" data-a="mode" data-m="signup">Đăng ký tài khoản giáo viên</button> · <button class="l" data-a="mode" data-m="forgot">Quên mật khẩu</button></p>`;
- return `<div class="card login"><h1>AGVC-PMCENTER</h1><p class="mut">Đăng ký phòng máy giảng dạy</p>${msgBox()}${f}</div>`;
+ const first=!S.teachers.length;
+ return `<div class="card login"><h1>AGVC-PMCENTER V1.0</h1><p class="mut">${first?"Chưa có tài khoản nào. Hãy tạo tài khoản quản trị đầu tiên.":"Đăng nhập bằng tên giáo viên và mật khẩu."}</p>
+ ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
+ <label>Tên giáo viên<input id="ln" autocomplete="username" value="${esc(S.ln||(S.rm?S.rm.n:""))}"></label>
+ <label>Mật khẩu<input id="lp" type="password" autocomplete="current-password" ${S.rm?'placeholder="Đã ghi nhớ"':""}></label>
+ <label style="flex-direction:row;align-items:center;gap:6px;color:var(--tx);font-size:14px"><input id="lr" type="checkbox" style="min-width:0;width:auto" ${S.rm?"checked":""}>Ghi nhớ tài khoản và mật khẩu</label>
+ <button class="p" data-a="${first?"setup":"login"}">${first?"Tạo quản trị viên":"Đăng nhập"}</button></div>`;
 }
-function recView(){return `<div class="card login"><h2>Đặt mật khẩu mới</h2>${msgBox()}<label>Mật khẩu mới (từ 6 ký tự)<input id="p1" type="password" autocomplete="new-password"></label><label>Nhập lại mật khẩu mới<input id="p2" type="password" autocomplete="new-password"></label><button class="p" data-a="savepw">Lưu mật khẩu</button></div>`}
-function main(){
- const T=[["lich","Lịch phòng"],["dk","Đăng ký ngày dạy"]];if(isAdmin())T.push(["phong","Phòng máy"],["gv","Giáo viên"]);
- const V={lich,dk,phong:isAdmin()?phong:lich,gv:isAdmin()?gv:lich,pw};
- return `<header><h1>AGVC-PMCENTER</h1><div><span class="mut">${esc(S.me.name)}${isAdmin()?" (quản trị)":""}</span> <button class="s" data-a="tab" data-k="pw">Đổi mật khẩu</button> <button class="s" data-a="out">Đăng xuất</button></div></header>
- <div class="tabs">${T.map(([k,n])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-k="${k}">${n}</button>`).join("")}</div>${msgBox()}${notifHtml()}${(V[S.tab]||lich)()}`;
-}
-function pw(){return `<div class="card login" style="margin:0"><h2>Đổi mật khẩu</h2><label>Mật khẩu mới (từ 6 ký tự)<input id="p1" type="password" autocomplete="new-password"></label><label>Nhập lại mật khẩu mới<input id="p2" type="password" autocomplete="new-password"></label><button class="p" data-a="savepw">Lưu mật khẩu</button></div>`}
+const fdv=d=>d.split("-").reverse().join("/");
+function wk(){const f=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const e=new Date(),a=f(new Date(e.getTime()-6*864e5)),z=f(e);return {a,z,L:S.bks.filter(b=>b.date>=a&&b.date<=z).sort((x,y)=>(x.date+x.buoi).localeCompare(y.date+y.buoi))}}
+async function xl(L,fn){const dl=await claude.use("downloads");if(!dl||!window.XLSX){note("Không thể tạo tập tin Excel ở chế độ này.");return false}
+ const W=["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
+ const rows=[["STT","Ngày dạy","Thứ","Buổi","Thời gian","Phòng","Giảng viên","Trạng thái","Đăng ký lúc","Thời gian ký","Ghi chú"],...L.map((b,i)=>{const d=new Date(b.date+"T00:00");return [i+1,d.toLocaleDateString("vi-VN"),W[d.getDay()],b.buoi,b.time,b.room,b.teacher,dstat(b),b.dkAt?ft(b.dkAt):"",b.signedAt&&b.status==="Đã ký"?ft(b.signedAt):"",lateNote(b).join("; ")]})];
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[6,12,10,8,14,10,28,12,18,18,70].map(w=>({wch:w}));
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Trang tính1");
+ await dl.save({filename:fn,data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});return true}
 function notifHtml(){
  const od=[],op=[];
  for(const b of S.bks){if(b.status!=="Đã đăng ký")continue;if(!isAdmin()&&b.tid!==S.me.id)continue;if(dstat(b)==="Chưa ký")od.push(b);else if(canSign(b))op.push(b)}
@@ -113,180 +102,239 @@ function notifHtml(){
  const line=b=>`<li>${fd(b.date)} · ${esc(b.buoi)} ${esc(b.time)} · ${esc(b.room)}${isAdmin()?" · "+esc(b.teacher):""}</li>`;
  const cap=a=>a.slice(0,5).map(line).join("")+(a.length>5?`<li>… và ${a.length-5} buổi khác</li>`:"");
  let h="";
- if(od.length)h+=`<div class="nt red"><b>⚠ ${isAdmin()?`Có ${od.length} buổi`:`Bạn có ${od.length} buổi`} quá hạn chưa Ký số</b><ul>${cap(od)}</ul><button class="s" data-a="nview">Xem danh sách Chưa ký</button></div>`;
+ if(od.length)h+=`<div class="nt red"><b>⚠ ${isAdmin()?`Có ${od.length} buổi quá hạn chưa Ký số`:`Bạn có ${od.length} buổi quá hạn chưa Ký số`}</b><ul>${cap(od)}</ul><p>Vẫn được ký bổ sung, có ghi nhận vi phạm.</p><button class="s" data-a="nview">Xem danh sách Chưa ký</button></div>`;
  if(op.length)h+=`<div class="nt amb"><b>🔔 ${isAdmin()?`${op.length} buổi đang trong thời gian Ký số, chưa ký`:`Đến giờ Ký số: ${op.length} buổi của bạn chưa ký (hạn đến hết 23h59 cùng ngày)`}</b><ul>${cap(op)}</ul></div>`;
- return h;
-}
+ return h}
+const tdy=()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")};
 function adjCard(){const b=S.bks.find(x=>x.id===S.adj);if(!b||!S.ad)return "";
- return `<div class="card"><h2>Điều chỉnh đăng ký: ${esc(b.room)} – ${esc(b.teacher)}</h2><div class="row"><label>Ngày dạy<input id="ad" type="date" value="${esc(S.ad.date)}" ${isAdmin()?"":`min="${tdy()}"`}></label><label>Buổi<select id="ab">${BUOI.map(x=>`<option ${x===S.ad.buoi?"selected":""}>${x}</option>`).join("")}</select></label><label>Thời gian<input id="at" value="${esc(S.ad.time)}"></label><button class="p" data-a="adjsave">Lưu điều chỉnh</button><button data-a="adjx">Hủy</button></div><p class="mut">Chỉ điều chỉnh được khi chưa Ký số. Sau khi điều chỉnh, trạng thái trở về Đã đăng ký.</p></div>`}
+ return `<div class="card"><h2>Điều chỉnh đăng ký: ${esc(b.room)} – ${esc(b.teacher)}</h2><div class="row"><label>Ngày dạy<input id="ad" type="date" value="${esc(S.ad.date)}" ${isAdmin()?"":`min="${tdy()}"`}></label><label>Buổi<select id="ab">${BUOI.map(x=>`<option ${x===S.ad.buoi?"selected":""}>${x}</option>`).join("")}</select></label><label>Thời gian<input id="at" value="${esc(S.ad.time)}"></label><button class="p" data-a="adjsave">Lưu điều chỉnh</button><button data-a="adjx">Hủy</button></div><p class="mut">Chỉ điều chỉnh được khi chưa Ký số. Đổi ngày hoặc buổi sẽ kiểm tra trùng phòng; sau khi điều chỉnh, trạng thái trở về Đã đăng ký.</p></div>`}
+const ft=i=>new Date(i).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+function win(b){let s=0,e=1440;const m=/(\d{1,2})h(\d{2})?\s*-\s*(\d{1,2})h(\d{2})?/.exec(b.time||"");if(m){s=+m[1]*60+(+m[2]||0)}const t=new Date(b.date+"T00:00").getTime();return [t+s*6e4,t+e*6e4]}
+function locked(b){return !isAdmin()&&dstat(b)==="Chưa ký"}
+function dstat(b){return b.status==="Đã đăng ký"&&Date.now()>win(b)[1]?"Chưa ký":b.status}
+function canSign(b){const [s,e]=win(b),n=Date.now();return n>=s&&(n<=e||b.status==="Đã đăng ký")}
+function isLate(b){return b.status==="Đã ký"&&!!b.signedAt&&Date.parse(b.signedAt)>win(b)[1]}
+function lateNote(b){if(!isLate(b))return [];const s=new Date(b.signedAt),d=new Date(s);d.setHours(0,0,0,0);
+ const days=Math.round((d-new Date(b.date+"T00:00"))/864e5),no=S.bks.filter(x=>x.tid===b.tid&&isLate(x)&&(x.signedAt<b.signedAt||(x.signedAt===b.signedAt&&x.id<=b.id))).length;
+ return ["Ký bổ sung: trễ "+days+" ngày","Ngày ký bổ sung: "+s.toLocaleDateString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric"}),"Vi phạm lần "+no]}
+function badge(s){const c=s==="Đã ký"?"ky":s==="Chưa ký"?"chua":s==="Báo vắng"?"vang":"dk";return `<span class="b ${c}">${s==="Chưa ký"?"⚠ ":""}${esc(s)}</span>`}
+function main(){
+ if(S.me.mustChange)return chpw(true);
+ const T=[["lich","Lịch phòng"],["dk","Đăng ký ngày dạy"]];if(isAdmin())T.push(["phong","Phòng máy"]);if(isRoot())T.push(["gv","Giáo viên"]);if(isQt())T.push(["qt","Quản trị"]);
+ let h=`<header><h1>AGVC-PMCENTER V1.0</h1><div><span class="mut">${esc(S.me.name)}${isAdmin()?" (quản trị)":""}</span> <button class="s" data-a="pw">Đổi mật khẩu</button> <button class="s" data-a="out">Đăng xuất</button></div></header>
+ <div class="tabs">${T.map(([k,v])=>`<button class="${S.tab===k?"on":""}" data-a="tab" data-k="${k}">${v}</button>`).join("")}</div>
+ ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}`;
+ h+=notifHtml();const V={lich,dk,phong:isAdmin()?phong:lich,gv:isRoot()?gv:lich,qt:isQt()?qt:lich,pw:()=>chpw(false)};return h+(V[S.tab]||lich)();
+}
+function chpw(forced){
+ return `<div class="card login"><h2>Đổi mật khẩu</h2>${forced?'<p class="mut">Đây là lần đăng nhập đầu tiên. Bạn cần đặt mật khẩu mới để tiếp tục.</p>':''}${forced&&S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
+ <label>Mật khẩu hiện tại<input id="p0" type="password" autocomplete="current-password"></label>
+ <label>Mật khẩu mới (từ 6 ký tự)<input id="p1" type="password" autocomplete="new-password"></label>
+ <label>Nhập lại mật khẩu mới<input id="p2" type="password" autocomplete="new-password"></label>
+ <button class="p" data-a="savepw">Lưu mật khẩu</button> ${forced?'<button data-a="out">Đăng xuất</button>':''}</div>`;
+}
 function lich(){
  let L=[...S.bks].sort((a,b)=>(a.date+a.buoi).localeCompare(b.date+b.buoi));
  if(S.fr)L=L.filter(b=>b.room===S.fr);if(S.mine)L=L.filter(b=>b.tid===S.me.id);
- if(S.qf)L=L.filter(b=>b.date>=S.qf);if(S.qt)L=L.filter(b=>b.date<=S.qt);
  const C={};L.forEach(b=>{const k=dstat(b);C[k]=(C[k]||0)+1});const tot=L.length;if(S.fs)L=L.filter(b=>dstat(b)===S.fs);
  const SC=[["","Tất cả",tot],["Đã đăng ký","Đã đăng ký",C["Đã đăng ký"]||0],["Đã ký","Đã ký",C["Đã ký"]||0],["Báo vắng","Báo vắng",C["Báo vắng"]||0],["Chưa ký","⚠ Chưa ký",C["Chưa ký"]||0]];
- const stats=`<div class="stats">${SC.map(([k,n,c])=>`<button class="stat ${k==="Chưa ký"?"r":""} ${S.fs===k?"on":""}" data-a="fs" data-v="${k}"><b>${c}</b><span>${n}</span></button>`).join("")}</div>`;
- const rows=L.map(b=>{
-  const signed=b.status==="Đã ký",own=(b.tid===S.me.id||isAdmin())&&!(signed&&!isAdmin()),i=esc(b.id);
-  const act=own?`${isAdmin()||canSign(b)?`<button class="s ok" data-a="st" data-i="${i}" data-v="Đã ký">Ký số</button>`:`<button class="s ok" disabled title="Chỉ ký số được từ giờ giảng dạy đã đăng ký đến hết 23h59 cùng ngày">Ký số</button>`} <button class="s no" data-a="st" data-i="${i}" data-v="Báo vắng">Báo vắng</button> ${!signed?`<button class="s" data-a="adj" data-i="${i}">Điều chỉnh</button> `:""}<button class="s del" data-a="delb" data-i="${i}">${S.cf==="delb"+b.id?"Bấm lại để xóa":"Xóa"}</button>`:(signed&&b.tid===S.me.id?'<span class="mut">Đã khóa</span>':"");
-  return `<tr><td>${fd(b.date)}</td><td>${esc(b.buoi)} · ${esc(b.time)}</td><td>${esc(b.room)}</td><td>${esc(b.teacher)}</td><td>${badge(dstat(b))}${signed&&b.signedAt?`<div class="mut">${ft(b.signedAt)}</div>`:""}</td><td>${act}</td></tr>`}).join("");
+ const stats=`<div class="stats">${SC.map(([k,n,c])=>`<button class="stat ${k==="Chưa ký"?"r":""} ${(S.fs||"")===k?"on":""}" data-a="fs" data-v="${k}"><b>${c}</b><span>${n}</span></button>`).join("")}</div>`;
+ const rows=L.map(b=>{const own=(b.tid===S.me.id||isAdmin())&&!(b.status==="Đã ký"&&!isAdmin());
+  return `<tr><td>${fd(b.date)}</td><td>${esc(b.buoi)} · ${esc(b.time)}</td><td>${esc(b.room)}</td><td>${esc(b.teacher)}</td><td>${badge(dstat(b))}${b.status==="Đã ký"&&b.signedAt?`<div class="mut">${ft(b.signedAt)}</div>`:""}</td><td>${own?`${b.status==="Đã ký"?"":isAdmin()||canSign(b)?`<button class="s ok" data-a="st" data-i="${esc(b.id)}" data-v="Đã ký">${dstat(b)==="Chưa ký"?"Ký bổ sung":"Ký số"}</button>`:`<button class="s ok" disabled title="Chỉ ký số được từ giờ giảng dạy đã đăng ký">Ký số</button>`}${locked(b)?"":` <button class="s no" data-a="st" data-i="${esc(b.id)}" data-v="Báo vắng">Báo vắng</button> ${b.status!=="Đã ký"?`<button class="s" data-a="adj" data-i="${esc(b.id)}">Điều chỉnh</button> `:""}<button class="s del" data-a="delb" data-i="${esc(b.id)}">${S.cf==="delb"+b.id?"Bấm lại để xóa":"Xóa"}</button>`}`:(b.status==="Đã ký"&&b.tid===S.me.id?'<span class="mut">Đã khóa</span>':"")}</td><td>${lateNote(b).join("<br>")}</td></tr>`}).join("");
  return stats+adjCard()+`<div class="card"><div class="row"><label>Phòng<select data-f="fr"><option value="">Tất cả</option>${S.rooms.map(r=>`<option ${S.fr===r.name?"selected":""}>${esc(r.name)}</option>`).join("")}</select></label>
- <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="min-width:0" data-f="mine" ${S.mine?"checked":""}>Chỉ buổi của tôi</label>
- <label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf)}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt)}"></label><button class="p" data-a="search">Tìm kiếm</button>${S.qf||S.qt?`<button data-a="sclear">Bỏ lọc ngày</button>`:""}${isRoot()?`<button data-a="stat">Thống kê</button><button class="p" data-a="xrange">Xuất Excel</button>`:""}</div><p class="mut">Tìm kiếm lọc bảng theo khoảng Từ ngày – Đến ngày (tính theo ngày giảng dạy), bỏ trống một ô thì không giới hạn phía đó.${isRoot()?" Thống kê và Xuất Excel dùng cùng khoảng ngày; bỏ trống cả hai ô để lấy toàn bộ lịch.":""}${S.qf||S.qt?` <b>Đang lọc: ${S.qf?fdv(S.qf):"đầu"} – ${S.qt?fdv(S.qt):"cuối"}.</b>`:""}</p></div>
- ${statPanel()}<div class="card tw"><table><tr><th>Ngày dạy</th><th>Buổi / thời gian</th><th>Phòng</th><th>Giảng viên</th><th>Trạng thái</th><th></th></tr>${rows||'<tr><td colspan="6" class="mut">Chưa có lịch đăng ký.</td></tr>'}</table></div>`;
-}
-function perKey(ds,m){
- const d=new Date(ds+"T00:00");
- if(m==="thang")return {k:ds.slice(0,7),l:"Tháng "+ds.slice(5,7)+"/"+ds.slice(0,4)};
- if(m==="quy"){const q=Math.floor(d.getMonth()/3)+1;return {k:ds.slice(0,4)+"Q"+q,l:"Quý "+q+"/"+ds.slice(0,4)}}
- const s=new Date(d.getTime()-((d.getDay()+6)%7)*864e5),e=new Date(s.getTime()+6*864e5),f=x=>pad(x.getDate())+"/"+pad(x.getMonth()+1);
- return {k:s.getFullYear()+"-"+pad(s.getMonth()+1)+"-"+pad(s.getDate()),l:"Tuần "+f(s)+"–"+f(e)+"/"+e.getFullYear()};
-}
-function statData(){
- const f=S.sf,t=S.st,L=S.bks.filter(b=>(!f||b.date>=f)&&(!t||b.date<=t)&&(S.sm==="ky"?b.status==="Đã ký":b.status!=="Báo vắng"));
- const lab={},R={};S.rooms.forEach(r=>R[r.name]={});
- L.forEach(b=>{const p=perKey(b.date,S.sp);lab[p.k]=p.l;(R[b.room]=R[b.room]||{});R[b.room][p.k]=(R[b.room][p.k]||0)+1});
- const keys=Object.keys(lab).sort(),rooms=Object.keys(R).sort().map(n=>({name:n,c:R[n],total:keys.reduce((s,k)=>s+(R[n][k]||0),0)}));
- const colT=keys.map(k=>rooms.reduce((s,r)=>s+(r.c[k]||0),0));
- return {keys,lab,rooms,colT,grand:L.length};
-}
-function statTable(D){
- const head=["Phòng",...D.keys.map(k=>D.lab[k]),"Tổng","Tỷ lệ"];
- const body=D.rooms.map(r=>[r.name,...D.keys.map(k=>r.c[k]||0),r.total,D.grand?(r.total*100/D.grand).toFixed(1)+"%":"0%"]);
- return [head,...body,["Tổng",...D.colT,D.grand,D.grand?"100%":"0%"]];
-}
-function statPanel(){
- if(!isRoot()||!S.sx)return "";
- const D=statData(),T=statTable(D);
- return `<div class="card tw"><h2>Thống kê tần suất sử dụng phòng máy</h2><div class="row">
- <label>Thống kê theo<select data-f="sp"><option value="tuan" ${S.sp==="tuan"?"selected":""}>Tuần</option><option value="thang" ${S.sp==="thang"?"selected":""}>Tháng</option><option value="quy" ${S.sp==="quy"?"selected":""}>Quý</option></select></label>
- <label>Tính số buổi<select data-f="sm"><option value="dk" ${S.sm==="dk"?"selected":""}>Tất cả buổi đăng ký (trừ Báo vắng)</option><option value="ky" ${S.sm==="ky"?"selected":""}>Chỉ buổi Đã ký</option></select></label>
- <button data-a="xstat">Xuất Excel thống kê</button><button data-a="sx0">Đóng</button></div>
- <p class="mut">Khoảng ngày: ${S.sf?fdv(S.sf):"đầu"} – ${S.st?fdv(S.st):"cuối"}. Mỗi buổi (Sáng, Chiều hoặc Tối) của một phòng được tính là 1 lượt sử dụng. Bảng tính cho tất cả phòng, không phụ thuộc bộ lọc Phòng.</p>
- ${D.grand?`<table><tr>${T[0].map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${T.slice(1).map((r,i)=>`<tr${i===T.length-2?' style="font-weight:700"':""}>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`:'<p class="mut">Không có buổi nào trong khoảng ngày đã chọn.</p>'}</div>`;
-}
-function xa(aoa,fn,sheet){
- if(!window.XLSX){note("Không tải được thư viện Excel.");return false}
- const ws=XLSX.utils.aoa_to_sheet(aoa);ws["!cols"]=aoa[0].map((_,i)=>({wch:i?16:12}));
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/octet-stream"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return true;
+ <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" style="min-width:0" data-f="mine" ${S.mine?"checked":""}>Chỉ buổi của tôi</label><label>Từ ngày<input type="date" data-f="xf" value="${esc(S.xf||"")}"></label><label>Đến ngày<input type="date" data-f="xt" value="${esc(S.xt||"")}"></label><button class="p" data-a="xrange">Xuất Excel</button></div><p class="mut">Bỏ trống Từ ngày và Đến ngày để xuất toàn bộ lịch. Ngày tính theo ngày giảng dạy.</p></div>
+ <div class="card tw"><table><tr><th>Ngày dạy</th><th>Buổi / thời gian</th><th>Phòng</th><th>Giảng viên</th><th>Trạng thái</th><th></th><th>Ghi chú</th></tr>${rows||'<tr><td colspan="7" class="mut">Chưa có lịch đăng ký.</td></tr>'}</table></div>`;
 }
 function dk(){
+ const d0=new Date(),today=d0.getFullYear()+"-"+String(d0.getMonth()+1).padStart(2,"0")+"-"+String(d0.getDate()).padStart(2,"0");
  return `<div class="card"><h2>Đăng ký phòng theo ngày dạy</h2><div class="row">
  <label>Phòng<select id="br">${S.rooms.map(r=>`<option>${esc(r.name)}</option>`).join("")}</select></label>
- <label>Ngày dạy<input id="bd" type="date" value="${tdy()}" ${isAdmin()?"":`min="${tdy()}"`}></label>
+ <label>Ngày dạy<input id="bd" type="date" value="${today}" ${isAdmin()?"":`min="${today}"`}></label>
  <label>Buổi<select id="bb" data-a="buoi">${BUOI.map(b=>`<option ${b==="Tối"?"selected":""}>${b}</option>`).join("")}</select></label>
  <label>Thời gian<input id="bt" value="${TIME["Tối"]}"></label>
- ${isAdmin()?`<label>Giảng viên<select id="bg">${S.profs.map(t=>`<option value="${esc(t.id)}" ${t.id===S.me.id?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`:""}
+ ${isAdmin()?`<label>Giảng viên<select id="bg">${S.teachers.map(t=>`<option value="${esc(t.id)}" ${t.id===S.me.id?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`:""}
  <button class="p" data-a="addb">Đăng ký</button></div>
- <p class="mut">Mỗi phòng chỉ có một giảng viên cho mỗi buổi trong ngày. Buổi Báo vắng được mở lại cho người khác.</p></div>`;
+ <p class="mut">Mỗi phòng chỉ có một giảng viên cho mỗi buổi trong ngày. Nếu buổi đó đã Báo vắng thì phòng được mở lại cho người khác.</p></div>`;
 }
 function phong(){
  return `<div class="card"><h2>Danh sách phòng máy</h2><div class="row"><label>Tên phòng<input id="rn" placeholder="VD: B2005"></label><button class="p" data-a="addr">Thêm phòng</button></div></div>
- <div class="card tw"><table><tr><th>Phòng</th><th>Số buổi đã đăng ký</th><th></th></tr>${S.rooms.map(r=>`<tr><td>${esc(r.name)}</td><td>${S.bks.filter(b=>b.room===r.name).length}</td><td><button class="s del" data-a="delr" data-i="${r.id}">${S.cf==="delr"+r.id?"Bấm lại để xóa":"Xóa"}</button></td></tr>`).join("")||'<tr><td colspan="3" class="mut">Chưa có phòng.</td></tr>'}</table></div>`;
+ <div class="card tw"><table><tr><th>Phòng</th><th>Số buổi đã đăng ký</th><th></th></tr>${S.rooms.map(r=>`<tr><td>${esc(r.name)}</td><td>${S.bks.filter(b=>b.room===r.name).length}</td><td><button class="s del" data-a="delr" data-i="${esc(r.id)}">${S.cf==="delr"+r.id?"Bấm lại để xóa":"Xóa"}</button></td></tr>`).join("")||'<tr><td colspan="3" class="mut">Chưa có phòng.</td></tr>'}</table></div>`;
 }
+function editCard(){const t=S.teachers.find(x=>x.id===S.edit);if(!t)return "";
+ return `<div class="card"><h2>Chỉnh sửa tài khoản</h2><div class="row"><label>Tên người dùng<input id="en" value="${esc(t.name)}"></label><label>Mật khẩu mới (bỏ trống nếu giữ nguyên)<input id="ep" type="text"></label><button class="p" data-a="savg">Lưu</button><button data-a="cang">Hủy</button></div><p class="mut">Đổi tên người dùng thì phải nhập mật khẩu mới. Giáo viên sẽ phải đổi lại mật khẩu khi đăng nhập lần sau.</p></div>`}
 function gv(){
- const e=S.profs.find(x=>x.id===S.edit);
- return (e?`<div class="card"><h2>Chỉnh sửa tên hiển thị</h2><div class="row"><label>Họ và tên<input id="en" value="${esc(e.name)}"></label><button class="p" data-a="savg">Lưu</button><button data-a="cang">Hủy</button></div><p class="mut">Email và mật khẩu do giáo viên tự quản lý. Giáo viên quên mật khẩu dùng chức năng Quên mật khẩu ở màn hình đăng nhập.</p></div>`:"")+
- `<div class="card tw"><h2>Tài khoản giáo viên</h2><table><tr><th>Tên</th><th>Email</th><th>Vai trò</th><th></th></tr>${S.profs.map(t=>`<tr><td><button class="s" data-a="editg" data-i="${esc(t.id)}">${esc(t.name)} ✎</button></td><td>${esc(t.email)}</td><td>${t.role==="admin"?"Quản trị":"Giáo viên"}</td><td>${t.role==="admin"||t.id===S.me.id?"":`<button class="s del" data-a="delg" data-i="${esc(t.id)}">${S.cf==="delg"+t.id?"Bấm lại để xóa":"Xóa"}</button>`}</td></tr>`).join("")}</table><p class="mut">Xóa tài khoản giáo viên sẽ xóa luôn các buổi đã đăng ký của giáo viên đó. Không xóa được tài khoản Quản trị.</p></div>`;
+ return editCard()+`<div class="card"><h2>Tài khoản giáo viên</h2><div class="row"><label>Tên giáo viên<input id="gn"></label><label>Mật khẩu<input id="gp" type="text"></label>
+ <label>Vai trò<select id="gr"><option value="gv">Giáo viên</option></select></label><button class="p" data-a="addg">Lưu tài khoản</button></div>
+ <p class="mut">Nhập tên đã có để đặt lại mật khẩu. Giáo viên sẽ phải đổi mật khẩu khi đăng nhập lần sau.</p></div>
+ <div class="card tw"><table><tr><th>Tên</th><th>Vai trò</th><th></th></tr>${S.teachers.map(t=>`<tr><td>${t.role==="admin"?esc(t.name):`<button class="s" data-a="editg" data-i="${esc(t.id)}" title="Chỉnh sửa">${esc(t.name)} ✎</button>`}</td><td>${t.role==="admin"?"Quản trị":"Giáo viên"}</td><td>${t.id===S.me.id?"":`<button class="s del" data-a="delg" data-i="${esc(t.id)}">${S.cf==="delg"+t.id?"Bấm lại để xóa":"Xóa"}</button>`}</td></tr>`).join("")}</table></div>`;
 }
-
-/* ---- xuất Excel ---- */
-async function xl(L,fn){
- if(!window.XLSX){note("Không tải được thư viện Excel.");return false}
- const W=["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
- const rows=[["STT","Ngày dạy","Thứ","Buổi","Thời gian","Phòng","Giảng viên","Trạng thái","Đăng ký lúc","Thời gian ký"],...L.map((b,i)=>{const d=new Date(b.date+"T00:00");return [i+1,d.toLocaleDateString("vi-VN"),W[d.getDay()],b.buoi,b.time,b.room,b.teacher,dstat(b),b.dkAt?ft(b.dkAt):"",b.signedAt&&b.status==="Đã ký"?ft(b.signedAt):""]})];
- const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[6,12,10,8,14,10,28,12,18,18].map(w=>({wch:w}));
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Trang tính1");
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/octet-stream"}));a.download=fn;document.body.appendChild(a);a.click();a.remove();return true;
+function ask(el){const k=el.dataset.a+el.dataset.i;if(S.cf===k){S.cf="";return true}S.cf=k;render(true);return false}
+async function putTeacher(name,pw,role){
+ const ex=S.teachers.find(t=>t.name.toLowerCase()===name.trim().toLowerCase());
+ const data={name:name.trim(),hash:await hash(name,pw),role,mustChange:role!=="admin"};
+ if(ex){await db.doc("teachers/"+ex.id).set(data);return ex.id}
+ return (await db.collection("teachers").add(data)).id;
 }
-
-/* ---- sự kiện ---- */
 document.addEventListener("change",e=>{
  const t=e.target;
  if(t.dataset.f==="fr"){S.fr=t.value;render(true)}
  if(t.dataset.f==="mine"){S.mine=t.checked;render(true)}
  if(t.dataset.f==="xf"||t.dataset.f==="xt")S[t.dataset.f]=t.value;
- if(t.dataset.f==="sp"||t.dataset.f==="sm"){S[t.dataset.f]=t.value;render(true)}
  if(t.dataset.a==="buoi"){$("#bt").value=TIME[t.value]}
  if(t.id==="ab"&&S.ad){S.ad.buoi=t.value;S.ad.time=TIME[t.value];$("#at").value=TIME[t.value]}
 });
 document.addEventListener("input",e=>{const t=e.target;if(S.ad&&(t.id==="ad"||t.id==="at"))S.ad[t.id==="ad"?"date":"time"]=t.value});
-document.addEventListener("keydown",e=>{
- if(e.key!=="Enter"||e.isComposing)return;
- const t=e.target;if(!t||!/^(le|lp|sn|p1|p2|en)$/.test(t.id))return;
- e.preventDefault();
- if(t.id==="le"&&$("#lp")&&!$("#lp").value){$("#lp").focus();return}
- const b=document.querySelector(".login button.p,[data-a=savg]");if(b)b.click();
-});
 document.addEventListener("click",async e=>{
- const el=e.target.closest("[data-a]");if(!el||el.tagName==="SELECT"||el.disabled)return;
- const a=el.dataset.a,i=el.dataset.i;S.msg="";if(!/^del/.test(a))S.cf="";
- const bk=()=>S.bks.find(x=>x.id==i);
+ const el=e.target.closest("[data-a]");if(!el||el.tagName==="SELECT")return;
+ const a=el.dataset.a,v=id=>($(id)||{}).value||"";S.msg="";if(!/^(del|bkre)/.test(a))S.cf="";
+ try{
  if(a==="tab"){S.tab=el.dataset.k;render(true)}
- else if(a==="mode"){S.mode=el.dataset.m;render(true)}
+ else if(a==="bknow"){if(!isQt())return;el.disabled=true;await saveBk("Thủ công","man-"+Date.now());note("Đã sao lưu dữ liệu.")}
+ else if(a==="bkgd"){if(!isQt())return;el.disabled=true;await driveUp();note("Đã gửi bản sao lưu lên Google Drive.")}
+ else if(a==="bkdl"){if(!isQt())return;const dl=await claude.use("downloads");if(!dl)return note("Không thể tải file ở chế độ này.");await dl.save({filename:"SaoLuu_SoGiaoCa_"+tdy()+".json",data:JSON.stringify(await snapData())})}
+ else if(a==="bkre"){if(isQt()&&ask(el)){note("Đang phục hồi…");await restore(await loadBk(el.dataset.i));note("Đã phục hồi dữ liệu.")}}
+ else if(a==="bkfile"){if(isQt()&&S.rfile){el.disabled=true;await restore(S.rfile);S.rfile=null;note("Đã phục hồi dữ liệu từ file.")}}
+ else if(a==="pw"){S.tab="pw";render(true)}
  else if(a==="fs"){S.fs=el.dataset.v;render(true)}
  else if(a==="nview"){S.tab="lich";S.fs="Chưa ký";S.mine=!isAdmin();render(true)}
- else if(a==="out"){await sb.auth.signOut();S.me=null;S.tab="lich";render(true)}
- else if(a==="login"){
-  const email=v("#le").trim().toLowerCase();
-  const {error}=await sb.auth.signInWithPassword({email,password:v("#lp")});
-  if(error)return note("Sai email hoặc mật khẩu.");
-  if(($("#lr")||{}).checked)localStorage.setItem("rm_email",email);else localStorage.removeItem("rm_email");
-  run(async()=>{})}
- else if(a==="signup"){
-  const email=v("#le").trim().toLowerCase(),name=v("#sn").trim(),p=v("#lp");
-  if(!name||!email.endsWith(DOMAIN)||p.length<6)return note("Nhập họ tên, email "+DOMAIN+" và mật khẩu từ 6 ký tự.");
-  const {data,error}=await sb.auth.signUp({email,password:p,options:{data:{full_name:name}}});
-  if(error)return note(errMsg(error));
-  if(data.session)run(async()=>{},"Đã tạo tài khoản.");else{S.mode="login";note("Đã tạo tài khoản. Hãy kiểm tra email để xác nhận rồi đăng nhập.")}}
- else if(a==="forgot"){
-  const {error}=await sb.auth.resetPasswordForEmail(v("#le").trim().toLowerCase(),{redirectTo:location.href.split("#")[0]});
-  S.mode="login";note(error?errMsg(error):"Đã gửi email hướng dẫn đặt lại mật khẩu (nếu email tồn tại).")}
- else if(a==="savepw"){
-  const p=v("#p1");if(p.length<6)return note("Mật khẩu mới cần từ 6 ký tự.");if(p!==v("#p2"))return note("Mật khẩu nhập lại không khớp.");
-  const {error}=await sb.auth.updateUser({password:p});if(error)return note(errMsg(error));
-  S.rec=false;S.tab="lich";run(async()=>{},"Đã đổi mật khẩu.")}
- else if(a==="st"){const b=bk();if(!b)return;run(async()=>ok(sb.from("bookings").update({status:el.dataset.v}).eq("id",b.id)),el.dataset.v==="Đã ký"?"Đã Ký số.":"Đã báo vắng.")}
- else if(a==="delb"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.from("bookings").delete().eq("id",i)),"Đã xóa lượt đăng ký.")}
- else if(a==="adj"){const b=bk();if(!b)return;S.adj=b.id;S.ad={date:b.date,buoi:b.buoi,time:b.time};render(true)}
+ else if(a==="adj"){const b=S.bks.find(x=>x.id===el.dataset.i);if(!b)return;
+  if(locked(b))return note("Buổi quá hạn chỉ được Ký bổ sung.");
+  if(b.status==="Đã ký")return note("Buổi đã ký số không thể điều chỉnh.");
+  if(!isAdmin()&&b.tid!==S.me.id)return;
+  S.adj=b.id;S.ad={date:b.date,buoi:b.buoi,time:b.time};render(true)}
  else if(a==="adjx"){S.adj="";S.ad=null;render(true)}
- else if(a==="adjsave"){const b=bk();if(!b||!S.ad)return;const tm=(S.ad.time||"").trim();
-  if(!S.ad.date||!tm)return note("Vui lòng nhập đủ ngày và thời gian.");
-  if(!isAdmin()&&S.ad.date<tdy())return note("Chỉ điều chỉnh sang ngày từ hôm nay trở về sau.");
-  const d=S.ad;S.adj="";S.ad=null;
-  run(async()=>ok(sb.from("bookings").update({ngay:d.date,buoi:d.buoi,gio:tm,status:"Đã đăng ký",adjusted_at:new Date().toISOString()}).eq("id",b.id)),"Đã điều chỉnh đăng ký.")}
- else if(a==="addb"){
-  const room=v("#br"),ngay=v("#bd"),buoi=v("#bb"),gio=v("#bt").trim();
-  if(!room||!ngay||!gio)return note("Vui lòng nhập đủ phòng, ngày, buổi và thời gian.");
-  if(!isAdmin()&&ngay<tdy())return note("Chỉ đăng ký được từ ngày hiện tại trở về sau.");
-  const tid=isAdmin()?v("#bg"):S.me.id;
-  S.tab="lich";run(async()=>ok(sb.from("bookings").insert({room,ngay,buoi,gio,teacher_id:tid})),"Đăng ký thành công.")}
- else if(a==="addr"){const n=v("#rn").trim();if(!n)return;run(async()=>ok(sb.from("rooms").insert({name:n})),"Đã thêm phòng.")}
- else if(a==="delr"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.from("rooms").delete().eq("id",i)),"Đã xóa phòng.")}
- else if(a==="editg"){S.edit=i;render(true)}
- else if(a==="cang"){S.edit="";render(true)}
- else if(a==="delg"){const k=a+i;if(S.cf!==k){S.cf=k;return render(true)}S.cf="";run(async()=>ok(sb.rpc("admin_delete_user",{uid:i})),"Đã xóa tài khoản giáo viên và các buổi đăng ký của họ.")}
- else if(a==="savg"){const n=v("#en").trim();if(!n)return note("Tên không được để trống.");const id=S.edit;S.edit="";run(async()=>ok(sb.from("profiles").update({name:n}).eq("id",id)),"Đã cập nhật tên.")}
- else if(a==="search"){const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");S.qf=f;S.qt=t2;render(true)}
- else if(a==="sclear"){S.qf="";S.qt="";S.xf="";S.xt="";render(true)}
- else if(a==="stat"){if(!isRoot())return;const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");S.sf=f;S.st=t2;S.sx=true;render(true)}
- else if(a==="sx0"){S.sx=false;render(true)}
- else if(a==="xstat"){if(!isRoot())return;const T=statTable(statData());if(T.length<3&&!statData().grand)return note("Không có dữ liệu để xuất.");
-  const nm={tuan:"Tuan",thang:"Thang",quy:"Quy"}[S.sp],fn="ThongKe_PhongMay_theo"+nm+".xlsx";
-  if(xa(T,fn,"Thong ke "+nm))note("Đã xuất thống kê ra "+fn+".")}
- else if(a==="xrange"){if(!isRoot())return;
-  const f=S.xf,t2=S.xt;if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
+ else if(a==="xrange"){const f=S.xf||"",t2=S.xt||"";
+  if(f&&t2&&f>t2)return note("Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.");
   const L=S.bks.filter(b=>(!f||b.date>=f)&&(!t2||b.date<=t2)).sort((x,y)=>(x.date+x.buoi).localeCompare(y.date+y.buoi));
   if(!L.length)return note("Không có buổi nào trong khoảng ngày đã chọn.");
   const fn=f||t2?"DangKyPhongTrungTam_"+(f||"dau")+"_"+(t2||"cuoi")+".xlsx":"DangKyPhongTrungTam.xlsx";
-  if(await xl(L,fn))note("Đã xuất "+L.length+" lượt đăng ký ra "+fn+".")}
+  if(await xl(L,fn))note("Đã xuất "+L.length+" lượt đăng ký"+(f||t2?" ("+(f?fdv(f):"đầu")+" - "+(t2?fdv(t2):"cuối")+")":"")+" ra "+fn+".")}
+ else if(a==="mail"){if(!isAdmin())return;const w=wk(),C={};w.L.forEach(b=>{const k=dstat(b);C[k]=(C[k]||0)+1});
+  let body=`BÁO CÁO LỊCH PHÒNG MÁY - AGVC-PMCENTER\nTừ ${fdv(w.a)} đến ${fdv(w.z)}\n\nTổng: ${w.L.length} | Đã đăng ký: ${C["Đã đăng ký"]||0} | Đã ký: ${C["Đã ký"]||0} | Báo vắng: ${C["Báo vắng"]||0} | Chưa ký: ${C["Chưa ký"]||0}\n\nChi tiết:\n`;
+  if(!w.L.length)body+="Không có buổi nào trong tuần.\n";
+  let n=0;for(const b of w.L){const ln=`${++n}. ${fdv(b.date)} | ${b.buoi} ${b.time} | ${b.room} | ${b.teacher} | ${dstat(b)}${b.status==="Đã ký"&&b.signedAt?" ("+ft(b.signedAt)+")":""}\n`;
+   if(encodeURIComponent(body+ln).length>1500){body+=`... còn ${w.L.length-n+1} buổi, xem file Excel đính kèm.\n`;break}body+=ln}
+  const url="mailto:dovannho@agvc.edu.vn?subject="+encodeURIComponent(`Báo cáo lịch phòng máy ${fdv(w.a)} - ${fdv(w.z)}`)+"&body="+encodeURIComponent(body);
+  const A=document.createElement("a");A.href=url;document.body.appendChild(A);A.click();A.remove();
+  note('Đã mở thư nháp gửi dovannho@agvc.edu.vn. Nếu ứng dụng thư không mở, bấm "Tải Excel báo cáo tuần" rồi gửi thủ công.')}
+ else if(a==="xlweek"){if(!isAdmin())return;const w=wk();if(await xl(w.L,"BaoCaoTuan_"+w.z+".xlsx"))note("Đã xuất báo cáo tuần "+fdv(w.a)+" - "+fdv(w.z)+" ("+w.L.length+" buổi).")}
+ else if(a==="adjsave"){const b=S.bks.find(x=>x.id===S.adj);if(!b||!S.ad)return;
+  if(locked(b))return note("Buổi quá hạn chỉ được Ký bổ sung.");
+  if(b.status==="Đã ký")return note("Buổi đã ký số không thể điều chỉnh.");
+  if(!isAdmin()&&b.tid!==S.me.id)return;
+  const {date,buoi}=S.ad,tm=(S.ad.time||"").trim();
+  if(!date||!tm)return note("Vui lòng nhập đủ ngày và thời gian.");
+  if(!isAdmin()&&date<tdy())return note("Chỉ điều chỉnh sang ngày từ hôm nay trở về sau.");
+  const nid=bid(b.room,date,buoi);
+  if(nid!==b.id){const ex=S.bks.find(x=>x.id===nid);if(ex&&ex.status!=="Báo vắng")return note(`Phòng ${b.room} đã có ${ex.teacher} đăng ký ${buoi.toLowerCase()} ngày ${fd(date)}.`)}
+  const nb={room:b.room,date,buoi,time:tm,teacher:b.teacher,tid:b.tid,status:"Đã đăng ký",signedAt:null,dkAt:b.dkAt||null,adjAt:new Date().toISOString()};
+  if(nid===b.id)await db.doc("bookings/"+b.id).update(nb);
+  else{await db.doc("bookings/"+nid).set(nb);await db.doc("bookings/"+b.id).delete()}
+  S.adj="";S.ad=null;note("Đã điều chỉnh đăng ký.")}
+ else if(a==="editg"){if(isRoot()){S.edit=el.dataset.i;render(true)}}
+ else if(a==="cang"){S.edit="";render(true)}
+ else if(a==="savg"){if(!isRoot())return;
+  const t=S.teachers.find(x=>x.id===S.edit);if(!t||t.role==="admin")return;
+  const n=v("#en").trim(),p=v("#ep"),keyChanged=n.toLowerCase()!==t.name.toLowerCase();
+  if(!n)return note("Tên người dùng không được để trống.");
+  if(n===t.name&&!p)return note("Chưa có thay đổi nào.");
+  if(S.teachers.some(x=>x.id!==t.id&&x.name.toLowerCase()===n.toLowerCase()))return note("Tên người dùng đã tồn tại.");
+  if((keyChanged||p)&&p.length<4)return note(keyChanged?"Đổi tên người dùng cần nhập mật khẩu mới (từ 4 ký tự).":"Mật khẩu mới cần từ 4 ký tự.");
+  const d={name:n};if(p){d.hash=await hash(n,p);d.mustChange=true}
+  await db.doc("teachers/"+t.id).update(d);
+  if(n!==t.name)for(const b of S.bks.filter(b=>b.tid===t.id))await db.doc("bookings/"+b.id).update({teacher:n});
+  S.edit="";note("Đã cập nhật tài khoản "+n+".")}
+ else if(a==="savepw"){const o=v("#p0"),p=v("#p1");
+  if(S.me.hash!==await hash(S.me.name,o))return note("Mật khẩu hiện tại không đúng.");
+  if(p.length<6)return note("Mật khẩu mới cần từ 6 ký tự.");
+  if(p!==v("#p2"))return note("Mật khẩu nhập lại không khớp.");
+  if(p===o)return note("Mật khẩu mới phải khác mật khẩu cũ.");
+  const nh=await hash(S.me.name,p);await db.doc("teachers/"+S.me.id).update({hash:nh,mustChange:false});if(S.rm&&S.rm.n===S.me.name){S.rm.h=nh;try{localStorage.setItem("rm",JSON.stringify(S.rm))}catch(e){}}S.tab="lich";note("Đã đổi mật khẩu.")}
+ else if(a==="out"){S.me=null;save();render(true)}
+ else if(a==="setup"){const n=v("#ln").trim(),p=v("#lp");if(!n||p.length<4)return note("Nhập tên và mật khẩu từ 4 ký tự.");
+  const id=await putTeacher(n,p,"admin");S.me={id};save()}
+ else if(a==="login"){const n=v("#ln"),p=v("#lp");S.ln=n;const t=S.teachers.find(t=>t.name.toLowerCase()===n.trim().toLowerCase());
+  const h=p?(t?await hash(t.name,p):""):(S.rm&&S.rm.n.toLowerCase()===n.trim().toLowerCase()?S.rm.h:"");
+  if(!t||!h||t.hash!==h){if(S.rm&&!p){try{localStorage.removeItem("rm")}catch(e){}S.rm=null}return note("Sai tên hoặc mật khẩu.")}
+  const keep=($("#lr")||{}).checked;
+  try{if(keep)localStorage.setItem("rm",JSON.stringify({n:t.name,h:t.hash}));else localStorage.removeItem("rm")}catch(e){}
+  S.rm=keep?{n:t.name,h:t.hash}:null;S.ln="";S.me=t;save();render(true)}
+ else if(a==="st"){const b=S.bks.find(x=>x.id===el.dataset.i);if(!b)return;
+  if(el.dataset.v!=="Đã ký"&&locked(b))return note("Buổi quá hạn chỉ được Ký bổ sung.");
+  if(!isAdmin()&&b.tid!==S.me.id)return note("Bạn chỉ đổi được buổi của mình.");
+  if(!isAdmin()&&b.status==="Đã ký")return note("Buổi đã ký không thể đổi trạng thái.");
+  if(el.dataset.v==="Đã ký"&&b.status==="Đã ký")return;
+  if(el.dataset.v==="Đã ký"&&!isAdmin()&&!canSign(b))return note("Chỉ ký số được từ giờ giảng dạy đã đăng ký ("+b.time+") ngày "+fd(b.date)+".");
+  await db.doc("bookings/"+el.dataset.i).update(el.dataset.v==="Đã ký"?{status:"Đã ký",signedAt:new Date().toISOString()}:{status:el.dataset.v,signedAt:null})}
+ else if(a==="delb"){const b=S.bks.find(x=>x.id===el.dataset.i);if(b&&locked(b))return note("Buổi quá hạn chỉ được Ký bổ sung.");if(b&&b.status==="Đã ký"&&!isAdmin())return note("Buổi đã ký không thể xóa.");if(ask(el))await db.doc("bookings/"+el.dataset.i).delete()}
+ else if(a==="addb"){
+  const room=v("#br"),date=v("#bd"),buoi=v("#bb"),time=v("#bt").trim();
+  const t=isAdmin()?S.teachers.find(t=>t.id===v("#bg")):S.me;
+  if(!room||!date||!time||!t)return note("Vui lòng nhập đủ phòng, ngày, buổi và thời gian.");
+  const n0=new Date(),today0=n0.getFullYear()+"-"+String(n0.getMonth()+1).padStart(2,"0")+"-"+String(n0.getDate()).padStart(2,"0");
+  if(!isAdmin()&&date<today0)return note("Chỉ đăng ký được từ ngày hiện tại trở về sau, không đăng ký lùi ngày.");
+  const id=bid(room,date,buoi),ex=S.bks.find(b=>b.id===id);
+  if(ex&&ex.status!=="Báo vắng")return note(`Phòng ${room} đã có ${ex.teacher} đăng ký ${buoi.toLowerCase()} ngày ${fd(date)}.`);
+  await db.doc("bookings/"+id).set({room,date,buoi,time,teacher:t.name,tid:t.id,status:"Đã đăng ký",dkAt:new Date().toISOString()});
+  S.tab="lich";note("Đăng ký thành công.")}
+ else if(a==="addr"){const n=v("#rn").trim();if(!n)return;if(S.rooms.some(r=>r.name===n))return note("Phòng đã tồn tại.");await db.collection("rooms").add({name:n});}
+ else if(a==="delr"){if(ask(el))await db.doc("rooms/"+el.dataset.i).delete()}
+ else if(a==="addg"){if(S.teachers.some(t=>t.role==="admin"&&t.name.toLowerCase()===v("#gn").trim().toLowerCase()))return note("Không thể sửa tài khoản quản trị tại đây.");const n=v("#gn").trim(),p=v("#gp");if(!n||p.length<4)return note("Nhập tên và mật khẩu từ 4 ký tự.");await putTeacher(n,p,v("#gr"));note("Đã lưu tài khoản "+n+".")}
+ else if(a==="delg"){if(ask(el))await db.doc("teachers/"+el.dataset.i).delete()}
+ else if(a==="xuat"){
+  const dl=await claude.use("downloads");if(!dl||!window.XLSX)return note("Không thể tạo tập tin Excel ở chế độ này.");
+  const W=["Chủ nhật","Thứ 2","Thứ 3","Thứ 4","Thứ 5","Thứ 6","Thứ 7"];
+  const L=[...S.bks].sort((a,b)=>(a.date+a.buoi).localeCompare(b.date+b.buoi));
+  const rows=[["STT","Ngày dạy","Thứ","Buổi","Thời gian","Phòng","Giảng viên","Trạng thái","Đăng ký lúc","Thời gian ký"],...L.map((b,i)=>{const d=new Date(b.date+"T00:00");return [i+1,d.toLocaleDateString("vi-VN"),W[d.getDay()],b.buoi,b.time,b.room,b.teacher,dstat(b),b.dkAt?ft(b.dkAt):"",b.signedAt&&b.status==="Đã ký"?ft(b.signedAt):""]})];
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[6,12,10,8,14,10,28,12,18,18].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Trang tính1");
+  await dl.save({filename:"DangKyPhongTrungTam.xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});
+  note("Đã xuất "+L.length+" lượt đăng ký ra DangKyPhongTrungTam.xlsx.")}
+ }catch(err){note("Lỗi: "+(err&&err.message||err))}
 });
-
-/* ---- khởi động ---- */
-sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){S.rec=true;render(true)}});
-(async()=>{try{await load()}catch(e){S.msg=errMsg(e)}render(true)})();
-setInterval(()=>{if(S.me&&!S.rec)load().then(()=>render()).catch(()=>{})},30000);
-setInterval(()=>render(),60000);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const p2=n=>String(n).padStart(2,"0");
+const isQt=()=>isAdmin()&&isRoot();
+const BK=["rooms","teachers","bookings"],FQ={day:"Hằng ngày lúc 18:00",week:"Hàng tuần",month:"Hàng tháng"};
+const bkCfg=()=>S.cfg.find(x=>x.id==="bk")||{};
+async function snapData(){const data={};for(const c of BK)data[c]=(await db.collection(c).get()).docs.map(d=>({id:d.id,...d.data()}));return {app:"AGVC-PMCENTER",at:new Date().toISOString(),data}}
+async function saveBk(kind,id){const o=await snapData(),s=JSON.stringify(o),n=Math.ceil(s.length/20000);
+ for(let i=0;i<n;i++)await db.doc("bkparts/"+id+"_"+i).set({s:s.slice(i*20000,(i+1)*20000)});
+ await db.doc("bkmeta/"+id).set({at:o.at,n,kind});
+ const old=(await db.collection("bkmeta").get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at.localeCompare(a.at)).slice(8);
+ for(const b of old){for(let i=0;i<b.n;i++)await db.doc("bkparts/"+b.id+"_"+i).delete();await db.doc("bkmeta/"+b.id).delete()}}
+async function loadBk(id){const m=S.bkmeta.find(x=>x.id===id);let s="";for(let i=0;i<m.n;i++){const d=await db.doc("bkparts/"+id+"_"+i).get();if(!d.exists)throw new Error("Bản sao lưu bị thiếu dữ liệu.");s+=d.data().s}return JSON.parse(s)}
+async function restore(o){if(!o||o.app!=="AGVC-PMCENTER"||!BK.every(c=>Array.isArray(o.data&&o.data[c])&&o.data[c].every(x=>x&&x.id)))throw new Error("Tập tin sao lưu không hợp lệ.");
+ await saveBk("Trước phục hồi","pre-"+Date.now());
+ for(const c of BK){const keep=new Set(o.data[c].map(x=>x.id)),cur=(await db.collection(c).get()).docs;
+  for(const {id,...d} of o.data[c])await db.doc(c+"/"+id).set(d);
+  for(const d of cur)if(!keep.has(d.id)&&!(c==="teachers"&&d.id===S.me.id))await db.doc(c+"/"+d.id).delete()}}
+async function autoBk(){const c=bkCfg();if(S.abk||!S.me||!S.me.name||!c.freq)return;let due=new Date(c.last||0);if(c.freq==="day"){due=new Date();due.setHours(18,0,0,0);if(Date.now()<due)due.setDate(due.getDate()-1);if(c.last&&new Date(c.last)>=due)return}
+ else{if(c.freq==="week")due.setDate(due.getDate()+7);else due.setMonth(due.getMonth()+1);if(c.last&&Date.now()<due)return}S.abk=true;try{await saveBk("Tự động","auto-"+tdy());await db.doc("cfg/bk").set({freq:c.freq,last:new Date().toISOString()})}catch(e){console.error(e)}}
+async function driveUp(){const mcp=await claude.use("mcp");if(!mcp)throw new Error("Không dùng được Google Drive ở chế độ này.");
+ const d=new Date();await mcp.callTool("Google Drive","create_file",{parentId:"10VMk6R6hvLc-4P1ZIsg0FOJBa5j0lpXP",title:"SaoLuu_PMCenter_"+tdy()+"_"+p2(d.getHours())+p2(d.getMinutes())+".json",textContent:JSON.stringify(await snapData()),contentMimeType:"application/json",disableConversionToGoogleType:true});
+ await db.doc("cfg/drive").set({last:new Date().toISOString()})}
+const drLast=()=>(S.cfg.find(x=>x.id==="drive")||{}).last;
+function isDue(freq,last){if(!last)return true;let d=new Date(last);if(freq==="day"){const m=new Date();m.setHours(18,0,0,0);if(Date.now()<m)m.setDate(m.getDate()-1);return d<m}
+ if(freq==="week")d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1);return Date.now()>=d}
+async function autoDrive(){const f=bkCfg().freq;if(S.dbusy||!isQt()||!f||!isDue(f,drLast()))return;S.dbusy=true;
+ try{await driveUp();S.dbusy=false;note("Đã tự động gửi bản sao lưu lên Google Drive.")}catch(e){note("Chưa gửi được lên Google Drive: "+(e&&e.message||e))}}
+setInterval(autoBk,15000);setInterval(autoDrive,20000);
+function qt(){const c=bkCfg(),L=[...S.bkmeta].sort((a,b)=>b.at.localeCompare(a.at));
+ return `<div class="card"><h2>Sao lưu và phục hồi</h2><div class="row"><button class="p" data-a="bknow">Sao lưu ngay</button><button data-a="bkgd">Gửi lên Google Drive</button><button data-a="bkdl">Tải file sao lưu về máy</button><label>Phục hồi từ file<input type="file" id="rf" accept=".json"></label>${S.rfile?'<button class="del" data-a="bkfile">Phục hồi file đã chọn</button>':""}<label>Sao lưu tự động<select data-bk="1"><option value="">Tắt</option>${Object.entries(FQ).map(([k,v])=>`<option value="${k}" ${c.freq===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
+ <p class="mut">Sao lưu tự động chạy khi có người đăng nhập và đã đến hạn. Lưu tối đa 8 bản trong website. File tải về chứa dữ liệu tài khoản, cần cất giữ cẩn thận. Google Drive (thư mục agvc-pmcenter): chỉ gửi khi quản trị viên đang mở trang. Lần gửi gần nhất: ${drLast()?ft(drLast()):"chưa có"}.</p></div>
+ <div class="card tw"><table><tr><th>Thời gian</th><th>Loại</th><th></th></tr>${L.map(b=>`<tr><td>${ft(b.at)}</td><td>${esc(b.kind)}</td><td><button class="s" data-a="bkre" data-i="${esc(b.id)}">${S.cf==="bkre"+b.id?"Bấm lại để phục hồi":"Phục hồi"}</button></td></tr>`).join("")||'<tr><td colspan="3" class="mut">Chưa có bản sao lưu.</td></tr>'}</table></div>`}
+document.addEventListener("change",async e=>{const t=e.target;if(!isQt())return;
+ try{if(t.dataset.bk){const freq=t.value;t.blur();await db.doc("cfg/bk").set({freq,last:bkCfg().last||""});note("Đã lưu tùy chọn sao lưu tự động.")}
+  else if(t.id==="rf"&&t.files[0]){S.rfile=JSON.parse(await t.files[0].text());t.blur();S.msg="";S.cf="";S.msg="Đã đọc file. Bấm “Phục hồi file đã chọn” để ghi đè dữ liệu hiện tại.";render(true)}}
+ catch(err){note("Lỗi: "+(err&&err.message||err))}});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Enter"||e.isComposing)return;
+ const t=e.target;if(t&&/^e[np]$/.test(t.id)){e.preventDefault();const s=document.querySelector('[data-a="savg"]');if(s)s.click();return}
+ if(t&&/^p[012]$/.test(t.id)){e.preventDefault();const s=document.querySelector('[data-a="savepw"]');if(s)s.click();return}
+ if(!t||(t.id!=="ln"&&t.id!=="lp"))return;
+ e.preventDefault();
+ if(t.id==="ln"&&!$("#lp").value){$("#lp").focus();return}
+ const b=document.querySelector(".login button[data-a]");if(b)b.click();
+});
+init();setInterval(()=>render(),60000);
 </script></body></html>
