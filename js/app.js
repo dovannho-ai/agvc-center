@@ -45,7 +45,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(S.dirty)render()},15
 function regView(){const g=S.rg||{},i=(k,l,t)=>`<label>${l}<input data-r="${k}" type="${t||"text"}" value="${esc(g[k])}"></label>`;
  return `<div class="card login"><h2>Đăng ký tài khoản Giảng Viên</h2>${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}${i("n","Họ và tên")}${i("e","Email @agvc.edu.vn","email")}${i("p","Mật khẩu (từ 6 ký tự)","password")}${i("q","Nhập lại mật khẩu","password")}<button class="p" data-a="doreg">Đăng ký</button> <button data-a="regx">Quay lại đăng nhập</button></div>`}
 function loginView(){
- const first=!S.teachers.length;
+ const first=false;
  if(S.reg&&!first)return regView();
  return `<div class="card login"><h1>AGVC-PMCENTER V1.0</h1><p class="mut">${first?"Chưa có tài khoản nào. Hãy tạo tài khoản quản trị đầu tiên.":"Đăng nhập bằng email và mật khẩu."}</p>
  ${S.msg?`<div class="msg">${esc(S.msg)}</div>`:""}
@@ -237,10 +237,10 @@ document.addEventListener("click",async e=>{
   const nh=await hash(S.me.salt||S.me.name,p);await db.doc("teachers/"+S.me.id).update({hash:nh,mustChange:false});if(S.rm&&S.rm.n===(mail(S.me)||S.me.name)){S.rm.h=nh;try{localStorage.setItem("rm",JSON.stringify(S.rm))}catch(e){}}S.tab="lich";note("Đã đổi mật khẩu.")}
  else if(a==="popx"){S.popFor=S.me.id;render(true)}
  else if(a==="popgo"){S.popFor=S.me.id;S.tab="lich";S.fs="Chưa ký";S.mine=true;S.fr="";render(true)}
- else if(a==="out"){S.popFor="";S.me=null;save();render(true)}
+ else if(a==="out"){SB.logout();S.popFor="";S.me=null;save();render(true)}
  else if(a==="setup"){const n=v("#ln").trim(),p=v("#lp");if(!n||p.length<4)return note("Nhập tên và mật khẩu từ 4 ký tự.");
   const id=await putTeacher(n,p,"admin");S.me={id};save()}
- else if(a==="login"){const n=v("#ln"),p=v("#lp");S.ln=n;const t=S.teachers.find(t=>(mail(t)||t.name.toLowerCase())===n.trim().toLowerCase());
+ else if(a==="login"){const n=v("#ln"),p=v("#lp");S.ln=n;await SB.login(n.trim(),p?await hash(await SB.salt(n.trim()),p):(S.rm?S.rm.h:""));const t=S.teachers.find(t=>(mail(t)||t.name.toLowerCase())===n.trim().toLowerCase());
   const h=p?(t?await hash(t.salt||t.name,p):""):(S.rm&&S.rm.n.toLowerCase()===n.trim().toLowerCase()?S.rm.h:"");
   if(!t||!h||t.hash!==h){if(S.rm&&!p){try{localStorage.removeItem("rm")}catch(e){}S.rm=null}return note("Sai tên hoặc mật khẩu.")}
   const keep=($("#lr")||{}).checked;
@@ -273,12 +273,8 @@ document.addEventListener("click",async e=>{
   if(!/^[a-z0-9._%+-]+@agvc\.edu\.vn$/.test(m))return note("Chỉ chấp nhận email có đuôi @agvc.edu.vn.");
   if(p.length<6)return note("Mật khẩu cần từ 6 ký tự.");
   if(p!==g.q)return note("Mật khẩu nhập lại không khớp.");
-  const id=slug(m);
-  if(S.teachers.some(t=>t.id===id||mail(t)===m||t.name.toLowerCase()===m))return note("Email này đã có tài khoản.");
-  if(S.teachers.some(t=>t.name.toLowerCase()===n.toLowerCase()))return note("Họ tên này đã có tài khoản. Liên hệ quản trị hoặc thêm ký hiệu phân biệt.");
-  if(!S.allow.some(x=>x.email===m))return note("Email này không có trong danh sách được đăng ký. Vui lòng liên hệ quản trị.");
-  const d={name:n,email:m,hash:await hash(n,p),role:"gv",mustChange:false};
-  await db.doc("teachers/"+id).set(d);S.me={id,...d};S.reg=false;S.rg=null;S.tab="lich";save();note("Đăng ký tài khoản thành công.")}
+  if(!await SB.register(n,m,await hash(n,p)))return note("Không đăng ký được: email chưa được phép, hoặc email/họ tên đã có tài khoản.");
+  S.reg=false;S.rg={};S.ln=m;note("Đăng ký tài khoản thành công.")}
  else if(a==="adda"){if(!isAdmin())return;if(!await addAllow(v("#am")))return note("Nhập email có đuôi @agvc.edu.vn.");note("Đã thêm email.")}
  else if(a==="dela"){if(isAdmin()&&ask(el))await db.doc("allow/"+el.dataset.i).delete()}
  else if(a==="delpw"){if(isAdmin()&&ask(el)){const L=S.teachers.filter(canReset);note("Đang đặt lại mật khẩu…");
@@ -323,7 +319,7 @@ function isDue(freq,last){if(!last)return true;let d=new Date(last);if(freq==="d
  if(freq==="week")d.setDate(d.getDate()+7);else d.setMonth(d.getMonth()+1);return Date.now()>=d}
 async function autoDrive(){const f=bkCfg().freq;if(S.dbusy||!isQt()||!f||!isDue(f,drLast()))return;S.dbusy=true;
  try{await driveUp();S.dbusy=false;note("Đã tự động gửi bản sao lưu lên Google Drive.")}catch(e){note("Chưa gửi được lên Google Drive: "+(e&&e.message||e))}}
-setInterval(autoBk,15000);setInterval(autoDrive,20000);
+setInterval(autoBk,15000);
 function qt(){const c=bkCfg(),L=[...S.bkmeta].sort((a,b)=>b.at.localeCompare(a.at));
  return `<div class="card"><h2>Sao lưu và phục hồi</h2><div class="row"><button class="p" data-a="bknow">Sao lưu ngay</button><button data-a="bkgd">Gửi lên Google Drive</button><button data-a="bkdl">Tải file sao lưu về máy</button><label>Phục hồi từ file<input type="file" id="rf" accept=".json"></label>${S.rfile?'<button class="del" data-a="bkfile">Phục hồi file đã chọn</button>':""}<label>Sao lưu tự động<select data-bk="1"><option value="">Tắt</option>${Object.entries(FQ).map(([k,v])=>`<option value="${k}" ${c.freq===k?"selected":""}>${v}</option>`).join("")}</select></label></div>
  <p class="mut">Sao lưu tự động chạy khi có người đăng nhập và đã đến hạn. Lưu tối đa 8 bản trong website. File tải về chứa dữ liệu tài khoản, cần cất giữ cẩn thận. Google Drive (thư mục agvc-pmcenter): chỉ gửi khi quản trị viên đang mở trang. Lần gửi gần nhất: ${drLast()?ft(drLast()):"chưa có"}.</p></div>
